@@ -7,15 +7,23 @@ $limit = 5;
 $page = isset($_GET['page']) ? $_GET['page'] : 1;
 $offset = ($page - 1) * $limit;
 
-// Total rows
-$total_result = mysqli_query($conn, "SELECT COUNT(*) as total FROM tasks");
+// Search
+$search = isset($_GET['search']) ? $_GET['search'] : '';
+
+$where = "";
+if ($search != '') {
+    $where = "WHERE description LIKE '%$search%' OR status LIKE '%$search%'";
+}
+
+// Total rows with search
+$total_result = mysqli_query($conn, "SELECT COUNT(*) as total FROM tasks $where");
 $total_row = mysqli_fetch_assoc($total_result);
 $total = $total_row['total'];
 
 $total_pages = ceil($total / $limit);
 
 // Fetch data
-$sql = "SELECT * FROM tasks LIMIT $offset, $limit";
+$sql = "SELECT * FROM tasks $where LIMIT $offset, $limit";
 $result = mysqli_query($conn, $sql);
 ?>
 
@@ -24,17 +32,26 @@ $result = mysqli_query($conn, $sql);
 <head>
     <title>Task List</title>
 
-     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Table -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.27.2/dist/bootstrap-table.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
 <body>
 
-<div class="container">
+<div class="container mt-4">
     <h2>Task List</h2>
 
+    <!-- 🔍 SEARCH BOX -->
+    <form method="GET" class="mb-3">
+        <input 
+            type="text" 
+            name="search" 
+            class="form-control" 
+            placeholder="Search task..."
+            value="<?= $search ?>"
+        >
+    </form>
+
+    <!-- TABLE -->
     <table class="table table-bordered">
         <tr>
             <th>ID</th>
@@ -51,26 +68,37 @@ $result = mysqli_query($conn, $sql);
         <?php } ?>
     </table>
 
-    <!-- Pagination -->
+    <!-- 🔢 PAGINATION -->
     <nav>
         <ul class="pagination">
-            <?php for ($i = 1; $i <= $total_pages; $i++) { ?>
-                <li class="<?= ($i == $page) ? 'active' : '' ?>">
-                    <a href="?page=<?= $i ?>"><?= $i ?></a>
+
+            <!-- Previous -->
+            <?php if ($page > 1) { ?>
+                <li class="page-item">
+                    <a class="page-link" href="?page=<?= $page-1 ?>&search=<?= $search ?>">Previous</a>
                 </li>
             <?php } ?>
+
+            <!-- Page Numbers -->
+            <?php for ($i = 1; $i <= $total_pages; $i++) { ?>
+                <li class="page-item <?= ($i == $page) ? 'active' : '' ?>">
+                    <a class="page-link" href="?page=<?= $i ?>&search=<?= $search ?>">
+                        <?= $i ?>
+                    </a>
+                </li>
+            <?php } ?>
+
+            <!-- Next -->
+            <?php if ($page < $total_pages) { ?>
+                <li class="page-item">
+                    <a class="page-link" href="?page=<?= $page+1 ?>&search=<?= $search ?>">Next</a>
+                </li>
+            <?php } ?>
+
         </ul>
     </nav>
 
 </div>
-
-
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.27.2/dist/bootstrap-table.min.js"></script>
-
-<script src="index.js"></script>
-
 
 </body>
 </html>
