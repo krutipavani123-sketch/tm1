@@ -1,9 +1,7 @@
 <?php
-
 include 'mydb.php';
 
-$taskid = $_GET['id'];
-$sql = "DELETE FROM tasks WHERE id=$taskid";
-mysqli_query($conn, $sql);
+$id = $_GET['id'];
+mysqli_query($conn, "DELETE FROM tasks WHERE id=$id");
 
-header("Location: index.php");
+echo "deleted";

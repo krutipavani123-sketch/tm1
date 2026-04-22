@@ -1,37 +1,39 @@
 <?php
 include 'mydb.php';
+include 'navbar.php';
 
+// Pagination
+$limit = 5;
+$page = isset($_GET['page']) ? $_GET['page'] : 1;
+$offset = ($page - 1) * $limit;
+
+// Total rows
+$total_result = mysqli_query($conn, "SELECT COUNT(*) as total FROM tasks");
+$total_row = mysqli_fetch_assoc($total_result);
+$total = $total_row['total'];
+
+$total_pages = ceil($total / $limit);
+
+// Fetch data
+$sql = "SELECT * FROM tasks LIMIT $offset, $limit";
+$result = mysqli_query($conn, $sql);
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
+<!DOCTYPE html>
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Task List</title>
 
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Table -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.27.2/dist/bootstrap-table.min.css" rel="stylesheet">
 </head>
 
 <body>
 
-<nav class="navbar navbar-default">
-        <div class="container-fluid">
-            <div class="navbar-header">
-                <a class="navbar-brand" href="#">Task Manager</a>
-            </div>
-
-            <ul class="nav navbar-nav">
-                <li><a href="index.php">Home</a></li>
-                <li><a href="task_list.php">Tasks</a></li>
-                <li><a href="about.php">About</a></li>
-            </ul>
-        </div>
-    </nav>
-
-
-    <div class="container">
+<div class="container">
+    <h2>Task List</h2>
 
     <table class="table table-bordered">
         <tr>
@@ -40,24 +42,35 @@ include 'mydb.php';
             <th>Status</th>
         </tr>
 
-        <?php
-        $sql = "SELECT * FROM tasks";
-        $result = mysqli_query($conn, $sql);
-
-        while ($row = mysqli_fetch_assoc($result)) {
-            echo "<tr>
-                    <td>{$row['id']}</td>
-                    <td>{$row['description']}</td>
-                    <td>{$row['status']}</td>
-                    
-                  </tr>";
-        }
-
-        ?>
-
+        <?php while ($row = mysqli_fetch_assoc($result)) { ?>
+            <tr>
+                <td><?= $row['id'] ?></td>
+                <td><?= $row['description'] ?></td>
+                <td><?= $row['status'] ?></td>
+            </tr>
+        <?php } ?>
     </table>
 
-    </div>
-</body>
+    <!-- Pagination -->
+    <nav>
+        <ul class="pagination">
+            <?php for ($i = 1; $i <= $total_pages; $i++) { ?>
+                <li class="<?= ($i == $page) ? 'active' : '' ?>">
+                    <a href="?page=<?= $i ?>"><?= $i ?></a>
+                </li>
+            <?php } ?>
+        </ul>
+    </nav>
 
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.27.2/dist/bootstrap-table.min.js"></script>
+
+<script src="index.js"></script>
+
+
+</body>
 </html>

@@ -1,185 +1,65 @@
-    <?php
-    include 'mydb.php';
-    include 'navbar.php';
-    session_start();
+<?php
+include 'mydb.php';
+session_start();
 
-    if(!isset($_SESSION['uid'])){
-        $_SESSION['uid']=1;    
-    }
-    ?>
-    <!doctype html>
-    <html lang="en">
+if (!isset($_SESSION['uid'])) {
+    $_SESSION['uid'] = 1;
+}
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Task Manager</title>
 
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-        <title>Task Manager</title>
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.27.2/dist/bootstrap-table.min.css">
+    <!-- Bootstrap Table -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.27.2/dist/bootstrap-table.min.css" rel="stylesheet">
+</head>
 
+<body>
 
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.27.2/dist/bootstrap-table.min.css">
+<div class="container mt-4">
 
+    <!-- Add Task -->
+    <form method="post" action="add_task.php">
+        <label>Add Task:</label>
+        <input type="text" name="description" class="form-control" required>
+        <button class="btn btn-primary mt-2" name="btn">Add Task</button>
+    </form>
 
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.27.2/dist/bootstrap-table.min.css">
-        
-    </head>
+    <!-- Counts -->
+    <div class="mt-3">
+        <strong id="totalTasks"></strong> |
+        <strong id="pendingTasks"></strong> |
+        <strong id="completeTasks"></strong>
+    </div>
 
-    <body>
+    <!-- Table -->
+    <table
+        id="table"
+        class="table table-bordered mt-3">
+        <thead>
+            <tr>
+                <th data-field="id" data-sortable="true">ID</th>
+                <th data-field="uid" data-sortable="true">UID</th>
+                <th data-field="description" data-sortable="true">Description</th>
+                <th data-field="status" data-sortable="true">Status</th>
+                <th data-field="action">Action</th>
+            </tr>
+        </thead>
+    </table>
 
-        <div class="container mt-4">
-            <form method="post" action="add_task.php">
-                <label class="form-label">Add Task:</label>
-                <input type="text" name="description" class="form-control" required>
-                <button type="submit" class="btn btn-primary mt-2" name="btn">Add Task</button>
-            </form>
+</div>
 
-            <div class="card-body mt-4">
-                <div id="toolbar">
-                    <button id="remove" class="btn btn-danger" disabled>
-                        <i class="bi bi-trash"></i> Delete
-                    </button>
-                </div>
-                
-                <table
-                    id="table"
-                    data-toggle="table"
-                    data-toolbar="#toolbar"
-                    data-search="true"
-                    data-show-columns="true"
-                    data-pagination="true"
-                    class="table table-bordered table-striped">
-                    <thead>
-                        <tr>
-                            <th data-field="state" data-checkbox="true"></th>
-                            <th data-field="id">ID</th>
-                            <th data-field="uid">UID</th>
-                            <th data-field="description">Description</th>
-                            <th data-field="status">Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php
+<!-- JS -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.27.2/dist/bootstrap-table.min.js"></script>
 
-                        $result = mysqli_query($conn, "SELECT * FROM tasks");
-                        while ($row = mysqli_fetch_assoc($result)) {
-                            echo "<tr>
-                                    <td></td>
-                                    <td>{$row['id']}</td>
-                                    <td>{$row['uid']}</td>
-                                    <td>{$row['description']}</td>
-                                    <td>{$row['status']}</td>
-                                    <td>
+<script src="index.js"></script>
 
-                                    <a href='update_task.php?id={$row['id']}&action=complete' class='btn btn-sm btn-success'>
-                                    <i class='bi bi-check-square-fill'></i></a>
-                                    <a href='update_task.php?id={$row['id']}&action=pending' class='btn btn-sm btn-warning'>
-                                    <i class='bi bi-x-square-fill'></i></a>
-
-
-                                        <a href='delete_task.php?id={$row['id']}' class='btn btn-sm btn-danger'><i class='bi bi-trash'></i></a>
-                                    </td>
-                                </tr>";
-                        }
-                        ?>
-                    </tbody>
-                </table>
-            </div>
-<<<<<<< HEAD
-
-   <!-- Method B: Using Auto-Margin (inside a d-flex parent) -->
-            <div class="d-flex">
-                <input id="srchbar" class="form-control ms-auto w-25" type="search" placeholder="Search">
-            </div>
-
-            <table
-                id="table"
-                data-toolbar="#toolbar"
-                data-search="true"
-                data-show-refresh="true"
-                data-show-toggle="true"
-                data-show-fullscreen="true"
-                data-show-columns="true"
-                data-show-columns-toggle-all="true"
-                data-detail-view="true"
-                data-show-export="true"
-                data-click-to-select="true"
-                data-detail-formatter="detailFormatter"
-                data-minimum-count-columns="2"
-                data-show-pagination-switch="true"
-                data-pagination="true"
-                data-id-field="id"
-                data-page-list="[10, 25, 50, 100, all]"
-                data-show-footer="true"
-                data-side-pagination="server"
-                data-url="https://examples.wenzhixin.net.cn/examples/bootstrap_table/data"
-                data-response-handler="responseHandler"
-                class="table table-bordered table-striped">
-                <thead>
-                    <tr>
-                        <th data-field="state" data-checkbox="true"></th>
-                        <th data-field="id">ID</th>
-                        <th data-field="uid">UID</th>
-                        <th data-field="description">Description</th>
-                        <th data-field="status">Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php
-
-                    $result = mysqli_query($conn, "SELECT * FROM tasks");
-                    while ($row = mysqli_fetch_assoc($result)) {
-                        echo "<tr>
-                                <td></td>
-                                <td>{$row['id']}</td>
-                                <td>{$row['uid']}</td>
-                                <td>{$row['description']}</td>
-                                <td>{$row['status']}</td>
-                                <td>
-
-                                <a href='update_task.php?id={$row['id']}&action=complete' class='btn btn-sm btn-success'>
-                                <i class='bi bi-check-square-fill'></i></a>
-                                <a href='update_task.php?id={$row['id']}&action=pending' class='btn btn-sm btn-warning'>
-                                <i class='bi bi-x-square-fill'></i></a>
-
-
-                                    <a href='delete_task.php?id={$row['id']}' class='btn btn-sm btn-danger'><i class='bi bi-trash'></i></a>
-                                </td>
-                              </tr>";
-                    }
-                    ?>
-                </tbody>
-            </table>
-=======
->>>>>>> ac19126 (initial commit)
-        </div>
-
-        <!-- Required Scripts -->
-        <script src="https://jsdelivr.net"></script>
-        <script src="https://jsdelivr.net"></script>
-        <script src="https://jsdelivr.net"></script>
-
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.27.2/dist/bootstrap-table.min.js"></script>
-
-
-        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.27.2/dist/bootstrap-table.min.js"></script>
-        <script src="demoo.js"></script>
-
-<<<<<<< HEAD
+</body>
 </html>
-=======
-
-        <script src="index.js">
-        </script>
-    </body>
-
-    </html>
->>>>>>> ac19126 (initial commit)
